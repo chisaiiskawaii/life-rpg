@@ -1,0 +1,113 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+{% include 'components/_profile.html' %}
+{% include 'components/_xp.html' %}
+
+<section class="card">
+  <p class="message">{{ motivation }}</p>
+  {% if main_goal %}<p class="muted">Main Goal: {{ main_goal.title }}</p>{% endif %}
+</section>
+
+{% include 'components/_quests.html' %}
+
+<section id="character" class="card center">
+  <h2>Character</h2>
+  <img src="{{ avatar_url }}" class="portrait player-avatar-img" alt="portrait" />
+  <p class="muted">Current growth path: {{ identity.identity_name }}</p>
+  <p class="muted">Top stats: {% for s in top_stats %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  <div class="avatar-upload-box" id="avatar-drop-zone">
+    <label class="btn" for="profile-image-input">Choose Avatar</label>
+    <input id="profile-image-input" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+    <button class="btn" id="save-avatar-btn" type="button">Save</button>
+    <button class="btn ghost" id="remove-avatar-btn" type="button">Reset</button>
+    <img id="avatar-preview" src="{{ avatar_url }}" class="avatar-preview player-avatar-img" alt="preview" />
+  </div>
+
+  <div class="chips">
+    {% for c in characters if c.unlocked %}
+      <form method="post" action="{{ url_for('select_character', character_id=c.id) }}">
+        <button class="chip" type="submit">{{ c.name }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="progress" class="card">
+  <h2>Progress</h2>
+  <details open>
+    <summary>Ability System</summary>
+    <div class="ability-slots">
+      {% for slot in equipped_abilities %}
+      <div class="ability-slot">
+        <strong>{{ slot.slot_type.replace('_', ' ').title() }}</strong>
+        <p class="muted">{{ slot.name or 'Empty slot' }}{% if slot.level %} · Lv {{ slot.level }}{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="ability-grid">
+      {% for a in abilities %}
+      <article class="ability-card rarity-{{ a.rarity|lower }}">
+        <p class="muted">{{ a.category }} · {{ a.rarity }} · {{ a.ability_type }}</p>
+        <h3>{{ a.name }}{% if a.level %} Lv {{ a.level }}{% endif %}</h3>
+        <p class="quote">"{{ a.quote }}"</p>
+        <p class="muted">{{ a.effect_text }}</p>
+        <p class="muted">Unlock: {{ a.unlock_condition }}</p>
+        {% if a.unlocked %}
+        <form method="post" action="{{ url_for('equip_ability') }}" class="inline-mini">
+          <input type="hidden" name="player_ability_id" value="{{ a.player_ability_id }}" />
+          <select name="slot_type">
+            <option value="signature">Signature</option>
+            <option value="secondary_1">Secondary 1</option>
+            <option value="secondary_2">Secondary 2</option>
+          </select>
+          <button class="btn ghost" type="submit">Equip</button>
+        </form>
+        {% if a.ability_type == 'active' %}
+        <form method="post" action="{{ url_for('activate_ability') }}">
+          <input type="hidden" name="code" value="{{ a.code }}" />
+          <button class="btn" type="submit">Activate</button>
+        </form>
+        {% endif %}
+        {% else %}
+        <p class="muted">Locked</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </details>
+  <details>
+    <summary>Advanced stats</summary>
+    <ul class="simple-list">
+      {% for s in stats %}<li>{{ s.name }}: {{ s.value }} XP</li>{% endfor %}
+    </ul>
+  </details>
+  <details>
+    <summary>Recent achievements</summary>
+    <ul class="simple-list">
+      {% for a in achievements %}<li>{{ a.name }}</li>{% else %}<li>No unlocked achievements yet.</li>{% endfor %}
+    </ul>
+  </details>
+</section>
+
+<section id="settings" class="card">
+  <h2>Settings</h2>
+  <form method="post" action="{{ url_for('update_settings') }}" class="inline-form">
+    <select name="theme_mode">
+      <option value="dark" {% if player.theme_mode == 'dark' %}selected{% endif %}>Dark</option>
+      <option value="light" {% if player.theme_mode == 'light' %}selected{% endif %}>Light</option>
+    </select>
+    <label class="toggle"><input type="checkbox" name="sound_enabled" {% if player.sound_enabled %}checked{% endif %} /> Sounds</label>
+    <button class="btn" type="submit">Save</button>
+  </form>
+
+  <h3>Rewards</h3>
+  <div class="simple-list">
+    {% for r in rewards %}
+      <form method="post" action="{{ url_for('claim_reward', reward_id=r.id) }}" class="row-between">
+        <span>{{ r.name }}{% if r.claimed %} (claimed){% endif %}</span>
+        <button class="btn ghost" {% if r.claimed %}disabled{% endif %}>Claim</button>
+      </form>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

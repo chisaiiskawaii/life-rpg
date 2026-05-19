@@ -1,0 +1,18 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card" id="top">
+  <h1>✅ Quests</h1>
+  <form class="inline-form" method="get">
+    <select name="category">{% for c in categories %}<option {% if c==selected_category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <select name="difficulty">{% for d in difficulties %}<option {% if d==selected_difficulty %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+    <select name="sort"><option value="due_date" {% if selected_sort=='due_date' %}selected{% endif %}>📅 Due</option><option value="xp" {% if selected_sort=='xp' %}selected{% endif %}>⭐ XP</option></select>
+    <button class="btn">Apply</button>
+  </form>
+  <form method="post" action="{{ url_for('add_quest') }}" class="inline-form"><input name="title" placeholder="New quest" required /><select name="category">{% for c in categories[1:] %}<option>{{ c }}</option>{% endfor %}</select><select name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option><option>Boss</option></select><select name="recurrence"><option>daily</option><option>weekly</option><option>one-time</option><option>monthly</option></select><button class="btn">➕ Add</button></form>
+</section>
+<section class="card">
+  {% for q in quests %}
+  <article class="quest-item {{ q.difficulty|lower }}"><div><h3>🗡️ {{ q.title }}</h3><p class="muted">🏷️ {{ q.category }} · ⚙️ {{ q.difficulty }} · ⭐ {{ q.xp_reward }} XP</p></div>{% if q.status=='pending' %}<form method="post" action="{{ url_for('complete_quest', quest_id=q.id) }}"><button class="btn quest-complete-btn" data-xp="{{ q.xp_reward }}">✔ Done</button></form>{% else %}<span class="muted">✅ Completed</span>{% endif %}</article>
+  {% endfor %}
+</section>
+{% endblock %}

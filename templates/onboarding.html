@@ -1,0 +1,16 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="onboard card" id="top">
+  <h1>Welcome to Life RPG</h1>
+  <p class="muted">A calm, focused system for steady self-growth.</p>
+  <form method="post" class="onboard-form">
+    <label>Name</label>
+    <input name="name" placeholder="Your name" required />
+    <label>Ideal self</label>
+    <select name="identity_name">{% for i in identity_archetypes %}<option>{{ i }}</option>{% endfor %}</select>
+    <label>Habit focus</label>
+    <div class="goal-checklist">{% for c in categories %}<label><input type="checkbox" name="goals" value="{{ c }}" /> {{ c }}</label>{% endfor %}</div>
+    <button class="btn" type="submit">Generate Life Path</button>
+  </form>
+</section>
+{% endblock %}

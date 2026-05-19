@@ -1,0 +1,59 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card" id="top">
+  <h1>Abilities</h1>
+  <p class="muted">Equip 1 Signature + 2 Secondary traits.</p>
+</section>
+
+<section class="card">
+  <div class="ability-slots">
+    {% for slot in equipped_abilities %}
+    <div class="ability-slot">
+      <strong class="slot-title">
+        {% if slot.slot_type == 'signature' %}⭐ Signature{% elif slot.slot_type == 'secondary_1' %}🧩 Secondary 1{% else %}🧩 Secondary 2{% endif %}
+      </strong>
+      <p class="muted">{% if slot.name %}{{ slot.name }} · Lv {{ slot.level }}{% else %}⚪ Empty{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="ability-grid">
+    {% for a in abilities %}
+    <article class="ability-card rarity-{{ a.rarity|lower }}">
+      <p class="muted">
+        {% if a.code == 'flow_state' %}🌀{% elif a.code == 'deep_focus' %}🎯{% elif a.code == 'momentum' %}⚡{% elif a.code == 'iron_discipline' %}🛡️{% elif a.code == 'second_wind' %}🌬️{% elif a.code == 'unbreakable' %}🗿{% elif a.code == 'system_analysis' %}🧠{% elif a.code == 'automation_mindset' %}⚙️{% elif a.code == 'adaptive_thinker' %}✨{% elif a.code == 'social_courage_trait' %}🤝{% elif a.code == 'calm_mind' %}🌙{% else %}🔹{% endif %}
+        {{ a.category }} · {{ a.rarity }}
+      </p>
+      <h3 class="ability-name">
+        {% if a.code == 'flow_state' %}🌀{% elif a.code == 'deep_focus' %}🎯{% elif a.code == 'momentum' %}⚡{% elif a.code == 'iron_discipline' %}🛡️{% elif a.code == 'second_wind' %}🌬️{% elif a.code == 'unbreakable' %}🗿{% elif a.code == 'system_analysis' %}🧠{% elif a.code == 'automation_mindset' %}⚙️{% elif a.code == 'adaptive_thinker' %}✨{% elif a.code == 'social_courage_trait' %}🤝{% elif a.code == 'calm_mind' %}🌙{% else %}🔹{% endif %}
+        {{ a.name }} Lv {{ a.level }}
+      </h3>
+      <p class="quote">"{{ a.quote }}"</p>
+      <p class="muted">{{ a.effect_text }}</p>
+      <p class="muted">Unlock: {{ a.unlock_condition }}</p>
+      {% if a.unlocked %}
+      <form class="inline-mini" method="post" action="{{ url_for('equip_ability') }}">
+        <input type="hidden" name="player_ability_id" value="{{ a.player_ability_id }}" />
+        <select name="slot_type">
+          <option value="signature">signature</option>
+          <option value="secondary_1">secondary_1</option>
+          <option value="secondary_2">secondary_2</option>
+        </select>
+        <button class="btn ghost">Equip</button>
+      </form>
+      {% if a.ability_type == 'active' %}
+      <form method="post" action="{{ url_for('activate_ability') }}">
+        <input type="hidden" name="code" value="{{ a.code }}" />
+        <button class="btn">Activate</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <span class="muted">🔒 Locked</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

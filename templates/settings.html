@@ -1,0 +1,57 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card" id="top"><h1>⚙️ Settings</h1><p class="muted">Schedule-aware monitoring and reminders.</p></section>
+<section class="card">
+  <h2>🎛️ App Preferences</h2>
+  <form method="post" action="{{ url_for('update_settings') }}" class="inline-form">
+    <select name="theme_mode"><option value="dark" {% if player.theme_mode=='dark' %}selected{% endif %}>🌙 Dark</option><option value="light" {% if player.theme_mode=='light' %}selected{% endif %}>☀️ Light</option></select>
+    <label class="toggle"><input type="checkbox" name="sound_enabled" {% if player.sound_enabled %}checked{% endif %} /> 🔊 Sounds</label>
+    <button class="btn">💾 Save</button>
+  </form>
+</section>
+<section class="card">
+  <h2>🗓️ Work Schedule</h2>
+  <form method="post" action="{{ url_for('update_schedule') }}" class="inline-form">
+    <input name="timezone" value="{{ schedule.timezone if schedule else 'Asia/Manila' }}" />
+    <input type="time" name="work_start" value="{{ schedule.work_start if schedule else '08:00' }}" />
+    <input type="time" name="work_end" value="{{ schedule.work_end if schedule else '17:00' }}" />
+    <input type="time" name="lunch_start" value="{{ schedule.lunch_start if schedule else '12:00' }}" />
+    <input type="time" name="lunch_end" value="{{ schedule.lunch_end if schedule else '13:00' }}" />
+    <input type="time" name="sleep_target" value="{{ schedule.sleep_target if schedule else '23:00' }}" />
+    <input name="reminder_times_json" value='{{ schedule.reminder_times_json if schedule else "[""07:20"",""12:10"",""17:30"",""21:30""]" }}' />
+    <div class="chips">
+      <label class="chip"><input type="checkbox" name="work_days" value="Mon" {% if not schedule or 'Mon' in schedule.work_days_json %}checked{% endif %} />Mon</label>
+      <label class="chip"><input type="checkbox" name="work_days" value="Tue" {% if not schedule or 'Tue' in schedule.work_days_json %}checked{% endif %} />Tue</label>
+      <label class="chip"><input type="checkbox" name="work_days" value="Wed" {% if not schedule or 'Wed' in schedule.work_days_json %}checked{% endif %} />Wed</label>
+      <label class="chip"><input type="checkbox" name="work_days" value="Thu" {% if not schedule or 'Thu' in schedule.work_days_json %}checked{% endif %} />Thu</label>
+      <label class="chip"><input type="checkbox" name="work_days" value="Fri" {% if not schedule or 'Fri' in schedule.work_days_json %}checked{% endif %} />Fri</label>
+    </div>
+    <button class="btn">Save Schedule</button>
+  </form>
+</section>
+<section class="card">
+  <h2>🔔 Notifications</h2>
+  <form method="post" action="{{ url_for('update_notifications') }}" class="inline-form">
+    <label class="toggle"><input type="checkbox" name="browser_enabled" {% if notification_settings and notification_settings.browser_enabled %}checked{% endif %} /> Browser notifications</label>
+    <label class="toggle"><input type="checkbox" name="in_app_enabled" {% if notification_settings and notification_settings.in_app_enabled %}checked{% endif %} /> In-app reminders</label>
+    <input type="time" name="quiet_hours_start" value="{{ notification_settings.quiet_hours_start if notification_settings else '08:00' }}" />
+    <input type="time" name="quiet_hours_end" value="{{ notification_settings.quiet_hours_end if notification_settings else '17:00' }}" />
+    <label class="toggle"><input type="checkbox" name="streak_reminder_enabled" {% if notification_settings and notification_settings.streak_reminder_enabled %}checked{% endif %} /> Streak reminder</label>
+    <button class="btn">Save Notifications</button>
+  </form>
+</section>
+<section class="card">
+  <h2>⚠️ Log Bad Habit</h2>
+  <form method="post" action="{{ url_for('log_bad_habit') }}" class="inline-form">
+    <select name="bad_habit_id">{% for h in bad_habits %}<option value="{{ h.id }}">{{ h.name }}</option>{% endfor %}</select>
+    <select name="severity"><option>Low</option><option>Medium</option><option>High</option></select>
+    <input name="trigger" placeholder="Trigger (example: tired after work)" />
+    <input name="time_of_day" placeholder="Time of day" />
+    <input name="reflection" placeholder="Short reflection (optional)" />
+    <input name="replacement_action" placeholder="Replacement action" />
+    <button class="btn">Log + Create Recovery Quest</button>
+  </form>
+</section>
+<section class="card"><h2>📝 Work Notes</h2>{% for n in work_notes %}<p class="muted">• {{ n.note }}</p>{% else %}<p class="muted">No notes yet.</p>{% endfor %}</section>
+<section class="card"><h2>🎁 Claimable Rewards</h2>{% for r in rewards %}<article class="shop-item"><div><h3>🏅 {{ r.name }}</h3><p class="muted">Need L{{ r.required_level }}, {{ r.required_xp }} XP, {{ r.gold_cost }} gold</p></div><form method="post" action="{{ url_for('claim_reward', reward_id=r.id) }}"><button class="btn ghost" {% if r.claimed %}disabled{% endif %}>{{ '✅ Claimed' if r.claimed else '🎉 Claim' }}</button></form></article>{% endfor %}</section>
+{% endblock %}

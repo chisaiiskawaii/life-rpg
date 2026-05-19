@@ -1,0 +1,8 @@
+﻿<section class="card">
+  <div class="row-between">
+    <h2>XP Progress</h2>
+    <span class="muted">{{ player.xp_needed_next }} XP to next level</span>
+  </div>
+  <div class="xp-bar"><div class="xp-fill" style="width: {{ player.progress_percent }}%"></div></div>
+  <p class="muted">{{ player.xp_into_level }}/{{ player.level_span }} XP</p>
+</section>

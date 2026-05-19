@@ -1,0 +1,30 @@
+﻿<section id="quests" class="card">
+  <div class="row-between">
+    <h2>Today's Quests</h2>
+    <span class="muted">{{ daily_progress }}% done</span>
+  </div>
+  {% if todays_quests %}
+    <div class="quest-list">
+      {% for q in todays_quests %}
+      <article class="quest-item {{ q.difficulty|lower }}">
+        <div>
+          <h3>{{ q.title }}</h3>
+          <p class="muted">{{ q.xp_reward }} XP · {{ q.category }}</p>
+        </div>
+        <form method="post" action="{{ url_for('complete_quest', quest_id=q.id) }}">
+          <button class="btn quest-complete-btn" data-xp="{{ q.xp_reward }}" type="submit">Done</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No quests for today. Enjoy a calm reset.</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('add_quest') }}" class="inline-form">
+    <input name="title" placeholder="Add a simple quest" required />
+    <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <select name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+    <button class="btn" type="submit">Add</button>
+  </form>
+</section>

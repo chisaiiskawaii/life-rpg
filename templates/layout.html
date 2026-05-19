@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="{{ player.theme_mode if player else 'dark' }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life RPG</title>
+  <meta name="theme-color" content="#13141a" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+  <link rel="icon" href="{{ url_for('static', filename='images/app_icon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body
+  data-phase="{{ phase if phase else '' }}"
+  data-player-xp="{{ player.xp if player else 0 }}"
+  data-completed-today="{{ completed_today if completed_today is defined else 0 }}"
+  data-schedule='{{ schedule|tojson if schedule else "{}" }}'
+  data-notification-settings='{{ notification_settings|tojson if notification_settings else "{}" }}'
+>
+  <div class="bg-soft"></div>
+  <main class="app-shell page-transition">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-wrap">
+        {% for category, message in messages %}
+        <p class="flash {{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if player %}
+  <nav class="bottom-nav">
+    {% for route_name, label in nav_items %}
+      <a href="{{ url_for(route_name + '_page' if route_name not in ['home'] else 'home') }}" class="nav-item {% if active_tab == route_name %}active{% endif %}">
+        <span class="nav-icon">
+          {% if route_name == 'home' %}🏠
+          {% elif route_name == 'quests' %}✅
+          {% elif route_name == 'character' %}🧑
+          {% elif route_name == 'skills' %}📈
+          {% elif route_name == 'abilities' %}✨
+          {% elif route_name == 'marketplace' %}🛍️
+          {% elif route_name == 'inventory' %}🎒
+          {% elif route_name == 'progress' %}📊
+          {% elif route_name == 'settings' %}⚙️
+          {% else %}•{% endif %}
+        </span>
+        <span class="nav-label">{{ label }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <button class="fab" type="button" data-scroll="#top">+</button>
+  <div id="xp-toast" class="xp-toast"></div>
+  <div id="in-app-reminder" class="xp-toast"></div>
+  <audio id="sfx-quest-complete" preload="none"></audio>
+  <audio id="sfx-level-up" preload="none"></audio>
+  <audio id="sfx-achievement" preload="none"></audio>
+  <audio id="sfx-click" preload="none"></audio>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

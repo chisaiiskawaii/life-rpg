@@ -1,0 +1,6 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card" id="top"><div class="row-between"><h1>🛍️ Marketplace</h1><span class="muted">💠 {{ currency.display_name }}: {{ currency.balance }}</span></div><form method="post" action="{{ url_for('claim_daily_reward') }}"><button class="btn">🎁 Claim Daily Reward</button></form></section>
+<section class="card"><h2>🌟 Featured Items</h2>{% for i in items if i.featured %}<article class="shop-item rarity-{{ i.rarity|lower }}"><div><h3>✨ {{ i.name }}</h3><p class="muted">🏷️ {{ i.category }} · {{ i.rarity }}</p><p class="muted">{{ i.description }}</p></div><form method="post" action="{{ url_for('buy_item', item_id=i.id) }}"><button class="btn">🛒 Buy {{ i.price }}</button></form></article>{% endfor %}</section>
+<section class="card"><h2>🧾 All Shop Items</h2>{% for i in items if not i.featured %}<article class="shop-item"><div><h3>🔹 {{ i.name }}</h3><p class="muted">🏷️ {{ i.category }} · {{ i.rarity }}</p></div><form method="post" action="{{ url_for('buy_item', item_id=i.id) }}"><button class="btn ghost">🛒 Buy {{ i.price }}</button></form></article>{% endfor %}</section>
+{% endblock %}

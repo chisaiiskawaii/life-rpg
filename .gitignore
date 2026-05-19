@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite
+*.sqlite3
+.env
+.DS_Store
+Thumbs.db
+static/uploads/profile_pictures/*
+!static/uploads/profile_pictures/.gitkeep

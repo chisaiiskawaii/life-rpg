@@ -1,0 +1,21 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card profile-card" id="top">
+  <img src="{{ avatar_url }}" class="avatar large player-avatar-img" alt="avatar" />
+  <div>
+    <h1 class="title">{{ player.name }}</h1>
+    <p class="subtitle">{{ identity.identity_name }} · {{ player.rank }}</p>
+    <p class="meta">Lvl {{ player.level }} · Streak {{ player.streak_days }} · {{ currency.display_name }} {{ currency.balance }}</p>
+    <p class="meta">🕒 Phase: {{ phase }}</p>
+  </div>
+</section>
+<section class="card">
+  <h2>Work Mode Dashboard</h2>
+  <p class="muted">Current phase suggestions:</p>
+  <div class="chips">{% for s in phase_suggestions %}<span class="chip">{{ s }}</span>{% endfor %}</div>
+  <form method="post" action="{{ url_for('add_work_note') }}" class="inline-form"><input name="note" placeholder="Quick work progress note" required /><button class="btn">📝 Log note</button></form>
+</section>
+<section class="card"><h2>XP Progress</h2><div class="xp-bar"><div class="xp-fill" style="width: {{ player.progress_percent }}%"></div></div><p class="muted">{{ player.xp_into_level }}/{{ player.level_span }} · {{ player.xp_needed_next }} to next level</p></section>
+<section class="card"><h2>Today's Quests</h2>{% for q in todays_quests %}<article class="quest-item {{ q.difficulty|lower }}"><div><h3>{{ q.title }}</h3><p class="muted">{{ q.xp_reward }} XP · {{ q.gold_reward }} {{ currency.display_name }}</p></div><form method="post" action="{{ url_for('complete_quest', quest_id=q.id) }}"><button class="btn quest-complete-btn" data-xp="{{ q.xp_reward }}">Done</button></form></article>{% else %}<p class="muted">No pending quests today.</p>{% endfor %}</section>
+<section class="card"><p class="message">{{ motivation }}</p>{% if main_goal %}<p class="muted">Main goal: {{ main_goal.title }}</p>{% endif %}</section>
+{% endblock %}

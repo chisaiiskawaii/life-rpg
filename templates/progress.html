@@ -1,0 +1,9 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card" id="top"><h1>📊 Progress</h1><p class="muted">Consistency, debuffs, and recovery.</p></section>
+<section class="card"><div class="row-between"><h2>📅 Completion (30d)</h2><span class="muted">{{ metrics.pct }}%</span></div><div class="xp-bar"><div class="xp-fill" style="width: {{ metrics.pct }}%"></div></div></section>
+<section class="card"><h2>🧠 Active Debuffs</h2>{% for d in active_debuffs %}<article class="quest-item"><div><h3>⚠️ {{ d.debuff_name }}</h3><p class="muted">{{ d.effect_text }}</p></div><span class="muted">Active</span></article>{% else %}<p class="muted">No active debuffs.</p>{% endfor %}</section>
+<section class="card"><h2>🩹 Recovery Quests</h2>{% for r in recovery_quests %}<article class="quest-item"><div><h3>{{ r.title }}</h3><p class="muted">Status: {{ r.status }}</p></div>{% if r.status == 'pending' %}<form method="post" action="{{ url_for('complete_recovery', recovery_id=r.id) }}"><button class="btn">Complete</button></form>{% else %}<span class="muted">✅ Done</span>{% endif %}</article>{% else %}<p class="muted">No recovery quests now.</p>{% endfor %}</section>
+<section class="card"><h2>🏆 Achievements</h2>{% for a in achievements %}<article class="quest-item"><div><h3>🎖️ {{ a.name }}</h3><p class="muted">{{ a.description }}</p></div><span class="muted">{{ '✅ Unlocked' if a.unlocked else '🔒 Locked' }}</span></article>{% endfor %}</section>
+<section class="card"><h2>📉 Bad Habit Patterns</h2><p class="muted">Most common: {{ bad_habit_patterns.most_common or 'None yet' }}</p><p class="muted">Common time: {{ bad_habit_patterns.common_time or 'N/A' }}</p><p class="muted">Weekly count: {{ bad_habit_patterns.weekly_count or 0 }}</p></section>
+{% endblock %}

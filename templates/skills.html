@@ -1,0 +1,5 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card" id="top"><h1>📈 Skills</h1><p class="muted">Your strongest growth tracks.</p></section>
+<section class="card">{% for s in stats %}<article class="skill-row"><div class="row-between"><h3>🧩 {{ s.name }}</h3><span class="muted">⭐ {{ s.value }} XP</span></div><div class="xp-bar"><div class="xp-fill" style="width: {{ (s.value % 200) / 2 }}%"></div></div></article>{% endfor %}</section>
+{% endblock %}

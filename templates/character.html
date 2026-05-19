@@ -1,0 +1,41 @@
+﻿{% extends 'layout.html' %}
+{% block content %}
+<section class="card center" id="top">
+  <h1>Character</h1>
+  <img src="{{ avatar_url }}" class="portrait player-avatar-img" alt="portrait" />
+  <p class="muted">Title: {{ identity.identity_name }}</p>
+  <p class="muted">Rank: {{ player.rank }}</p>
+  <p class="muted">Strongest: {% for s in top_stats %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  <div class="chips">{% for ec in equipped_cosmetics %}<span class="chip">{{ ec.slot_type }}: {{ ec.name or 'None' }}</span>{% endfor %}</div>
+</section>
+<section class="card">
+  <h2>Companions</h2>
+  {% for c in characters %}
+  <article class="companion-card">
+    <div class="companion-main">
+      <div class="companion-icon">
+        {% if 'Mentor' in c.role_class %}🧙
+        {% elif 'Fighter' in c.role_class %}🥊
+        {% elif 'Strategist' in c.role_class %}🎮
+        {% elif 'Adventurer' in c.role_class %}🧭
+        {% elif 'Swordsman' in c.role_class %}⚔️
+        {% elif 'Healer' in c.role_class %}💫
+        {% else %}🧩{% endif %}
+      </div>
+      <div>
+        <h3>{{ c.name }}</h3>
+        <p class="muted">{{ c.role_class }} · {{ c.bonus_category }} +{{ c.bonus_percent }}%</p>
+        <p class="muted">Unlock: {{ c.unlock_condition }}</p>
+      </div>
+    </div>
+    {% if c.unlocked %}
+      <form method="post" action="{{ url_for('select_character', character_id=c.id) }}">
+        <button class="btn">Select</button>
+      </form>
+    {% else %}
+      <span class="muted">🔒 Locked</span>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
